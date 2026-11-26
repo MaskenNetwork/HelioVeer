@@ -24,8 +24,9 @@ public final class MainActivity extends Activity {
     private LinearLayout root,body;private ScrollView scroll;
     private Button city,save,setup;private Switch enabled;
     private TextView review,introStatus,saveHint;
-    private TextView riseSolar,riseOffset,riseEffective,setSolar,setOffset,setEffective;
-    private SolarView risePreview,setPreview;private SettingsPanel settings;private Dialog drawer;
+    private SolarCard riseCard,setCard;private SettingsPanel settings;private Dialog drawer;
+    private LocalDate solarDate;private ZoneId solarZone;private double solarLat=Double.NaN,solarLon=Double.NaN;
+    private Long solarRise,solarSet;private DateTimeFormatter solarFormatter;
     Dialog cityDialog;
     private boolean updating;private int resumeScroll;
     private final Runnable refresh=new Runnable(){public void run(){render();handler.postDelayed(this,1000);}};
@@ -45,7 +46,7 @@ public final class MainActivity extends Activity {
     }
     private boolean section(){return navigation.section();}
     void build(){
-        settings=null;city=null;introStatus=null;root=ui.column();root.setBackgroundColor(ui.bg);
+        settings=null;city=null;introStatus=null;riseCard=null;setCard=null;root=ui.column();root.setBackgroundColor(ui.bg);
         root.setPadding(ui.dp(18),ui.dp(8),ui.dp(18),ui.dp(8));
         root.setOnApplyWindowInsetsListener((v,insets)->{root.setPadding(Math.max(ui.dp(18),insets.getSystemWindowInsetLeft()),insets.getSystemWindowInsetTop()+ui.dp(4),Math.max(ui.dp(18),insets.getSystemWindowInsetRight()),insets.getSystemWindowInsetBottom()+ui.dp(8));return insets;});
         getWindow().setStatusBarColor(ui.bg);getWindow().setNavigationBarColor(ui.bg);
@@ -56,6 +57,7 @@ public final class MainActivity extends Activity {
         body=ui.column();body.setPadding(0,ui.dp(4),0,ui.dp(4));scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         if(section())settings=new SettingsPanel(this,body,navigation.sectionName());
         else if(navigation.setup())intro();else buildHome();
+        if(riseCard!=null)root.getViewTreeObserver().addOnGlobalLayoutListener(this::fitHomeScenes);
         if(resumeScroll>0){int y=resumeScroll;scroll.post(()->scroll.scrollTo(0,y));resumeScroll=0;}
         root.requestApplyInsets();render();
     }
@@ -111,10 +113,13 @@ public final class MainActivity extends Activity {
         return flag;
     }
     private void buildHome(){
-        city=new Button(this);city.setAllCaps(false);city.setTextSize(26);city.setTypeface(Typeface.create("sans-serif-medium",0));city.setTextColor(ui.ink);
-        city.setPadding(ui.dp(16),ui.dp(16),ui.dp(16),ui.dp(16));city.setBackground(ui.surface(ui.card,20,true));city.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);city.setMinHeight(ui.dp(88));city.setIncludeFontPadding(false);city.setOnClickListener(v->CityPicker.show(this));
+        city=new Button(this);city.setAllCaps(false);city.setTextSize(22);city.setTypeface(Typeface.create("sans-serif-medium",0));city.setTextColor(ui.ink);
+        city.setPadding(ui.dp(12),ui.dp(8),ui.dp(12),ui.dp(8));city.setBackground(ui.surface(ui.card,20,true));city.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);city.setMinHeight(ui.dp(60));city.setIncludeFontPadding(false);city.setOnClickListener(v->CityPicker.show(this));
         body.addView(city,new LinearLayout.LayoutParams(-1,-2));
-        LinearLayout automation=ui.card(body);enabled=ui.toggle(getString(R.string.automation),co.store.enabled());automation.addView(enabled,new LinearLayout.LayoutParams(-1,-2));ui.add(automation,getString(R.string.automation_help),13,ui.muted);
+        LinearLayout automation=ui.card(body);automation.setPadding(ui.dp(12),ui.dp(4),ui.dp(12),ui.dp(4));
+        LinearLayout.LayoutParams automationParams=(LinearLayout.LayoutParams)automation.getLayoutParams();automationParams.topMargin=ui.dp(8);automation.setLayoutParams(automationParams);
+        enabled=ui.toggle(getString(R.string.automation),co.store.enabled());enabled.setMinHeight(ui.dp(48));enabled.setPadding(0,ui.dp(4),0,ui.dp(4));automation.addView(enabled,new LinearLayout.LayoutParams(-1,-2));
+        TextView automationHelp=ui.add(automation,getString(R.string.automation_help),12,ui.muted);automationHelp.setIncludeFontPadding(false);automationHelp.setLineSpacing(0,1);
         enabled.setOnCheckedChangeListener((button,value)->{
             if(updating)return;
             if(value&&(!co.store.located()||co.service==null)){updating=true;enabled.setChecked(false);updating=false;
@@ -124,31 +129,38 @@ public final class MainActivity extends Activity {
         });
         setup=ui.button(automation,"",false,v->{if(!co.store.located())CityPicker.show(this);else openSettings();});
         review=ui.add(body,"",12,ui.muted);
-        offsetCard(true);offsetCard(false);
-        LinearLayout footer=actionArea();
+        riseCard=offsetCard(true);setCard=offsetCard(false);
+        LinearLayout footer=actionArea();footer.setPadding(0,ui.dp(4),0,0);
         saveHint=ui.add(footer,getString(R.string.save_hint),12,ui.muted);
+        saveHint.setIncludeFontPadding(false);saveHint.setLineSpacing(0,1);
         save=ui.button(footer,getString(R.string.save),true,v->saveSettings());LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)save.getLayoutParams();lp.topMargin=ui.dp(5);save.setLayoutParams(lp);save.setContentDescription(getString(R.string.save_description));
+        save.setMinHeight(ui.dp(48));save.setMinimumHeight(ui.dp(48));save.setPadding(ui.dp(16),ui.dp(8),ui.dp(16),ui.dp(8));
     }
-    private void offsetCard(boolean morning){
-        LinearLayout card=ui.card(body);
-        ui.title(card,morning?getString(R.string.sunrise):getString(R.string.sunset),18);
-        TextView offset=ui.add(card,"",13,ui.muted);ui.space(card,8);
-        TextView effect=ui.title(card,"",16),raw=ui.add(card,"",12,ui.muted);
-        SolarView scene=new SolarView(this,ui.dark,morning);int sceneHeight=getResources().getConfiguration().screenHeightDp<780?46:58;
-        card.addView(scene,new LinearLayout.LayoutParams(-1,ui.dp(sceneHeight)));
-        LinearLayout legend=ui.row();card.addView(legend);TextView before=ui.text(morning?getString(R.string.maps_night):getString(R.string.maps_day),11,ui.muted),after=ui.text(morning?getString(R.string.maps_day):getString(R.string.maps_night),11,ui.muted);
-        legend.addView(before,new LinearLayout.LayoutParams(0,-2,1));after.setGravity(Gravity.END);legend.addView(after,new LinearLayout.LayoutParams(0,-2,1));
-        SeekBar slider=new SeekBar(this);slider.setMax(48);slider.setKeyProgressIncrement(1);slider.setProgress(((morning?riseDraft:setDraft)+120)/5);
-        int tint=morning?(ui.dark?ui.accent:0xff997010):ui.blue;slider.setProgressTintList(ColorStateList.valueOf(tint));slider.setThumbTintList(ColorStateList.valueOf(tint));slider.setProgressBackgroundTintList(ColorStateList.valueOf(ui.line));
-        slider.setContentDescription(morning?getString(R.string.sunrise_slider):getString(R.string.sunset_slider));card.addView(slider,new LinearLayout.LayoutParams(-1,ui.dp(48)));
-        LinearLayout scale=ui.row();card.addView(scale);TextView left=ui.text("−120 min",11,ui.muted),zero=ui.text("0",11,ui.muted),right=ui.text("+120 min",11,ui.muted);
-        left.setGravity(Gravity.START);zero.setGravity(Gravity.CENTER);right.setGravity(Gravity.END);for(TextView v:new TextView[]{left,zero,right})scale.addView(v,new LinearLayout.LayoutParams(0,-2,1));
-        if(morning){riseSolar=raw;riseOffset=offset;riseEffective=effect;risePreview=scene;}else{setSolar=raw;setOffset=offset;setEffective=effect;setPreview=scene;}
-        if(Build.VERSION.SDK_INT>=30)slider.setStateDescription(offsetText(morning?riseDraft:setDraft));
-        slider.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onStartTrackingTouch(SeekBar b){}public void onStopTrackingTouch(SeekBar b){}
-            public void onProgressChanged(SeekBar b,int progress,boolean user){int value=progress*5-120;if(morning)riseDraft=value;else setDraft=value;if(Build.VERSION.SDK_INT>=30)b.setStateDescription(offsetText(value));render();}});
+    private SolarCard offsetCard(boolean morning){
+        SolarCard card=new SolarCard(ui,morning,morning?riseDraft:setDraft,value->{
+            if(morning)riseDraft=value;else setDraft=value;
+            updateSaveState();
+        });
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2);lp.topMargin=ui.dp(8);body.addView(card,lp);return card;
     }
-    private String offsetText(int n){return n==0?getString(R.string.solar_time):getString(n<0?R.string.offset_before:R.string.offset_after,Math.abs(n));}
+    private void fitHomeScenes(){
+        if(riseCard==null||setCard==null||scroll.getHeight()==0)return;
+        int content=body.getPaddingTop()+body.getPaddingBottom();
+        for(int i=0;i<body.getChildCount();i++){
+            View child=body.getChildAt(i);if(child.getVisibility()==View.GONE)continue;
+            LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)child.getLayoutParams();
+            content+=child.getMeasuredHeight()+lp.topMargin+lp.bottomMargin;
+        }
+        int other=content-riseCard.sceneHeight()-setCard.sceneHeight();
+        int height=SolarScene.fitHeight(scroll.getHeight(),other,ui.dp(SolarScene.MIN_HEIGHT),ui.dp(SolarScene.MAX_HEIGHT));
+        riseCard.sceneHeight(height);setCard.sceneHeight(height);
+    }
+    private void updateSaveState(){
+        if(save==null)return;
+        boolean changed=dirty();ui.enabled(save,changed);
+        String hint=getString(changed?R.string.save_hint:R.string.no_unsaved_changes);
+        if(!hint.contentEquals(saveHint.getText()))saveHint.setText(hint);
+    }
     boolean dirty(){return draftCity!=null||riseDraft!=co.store.config.getInt("riseOffset",0)||setDraft!=co.store.config.getInt("setOffset",0)||co.store.config.getBoolean("offsetReview",false);}
     boolean saveSettings(){
         if(!ScheduleSettings.valid(riseDraft)||!ScheduleSettings.valid(setDraft)){toast(getString(R.string.invalid_offsets));return false;}
@@ -171,23 +183,32 @@ public final class MainActivity extends Activity {
         if(draftCity==null&&co.store.located()&&co.store.genericCityName())name=getString(R.string.your_location);
         String subtitle=draftCity!=null?getString(R.string.change_city_unsaved):getString(R.string.change_city);
         SpannableString text=new SpannableString(name+"\n"+subtitle);int start=name.length()+1;
-        text.setSpan(new AbsoluteSizeSpan(12,true),start,text.length(),0);text.setSpan(new ForegroundColorSpan(ui.blue),start,text.length(),0);text.setSpan(new StyleSpan(Typeface.NORMAL),start,text.length(),0);
+        text.setSpan(new RelativeSizeSpan(12f/22),start,text.length(),0);text.setSpan(new ForegroundColorSpan(ui.blue),start,text.length(),0);text.setSpan(new StyleSpan(Typeface.NORMAL),start,text.length(),0);
         if(!text.toString().contentEquals(city.getText()))city.setText(text);city.setContentDescription(getString(R.string.change_city_prefix)+name);
-        ZoneId zone=draftCity!=null?ZoneId.of(draftCity.zone):co.store.zone();SolarSchedule.Plan p=null;
-        if(draftCity!=null||co.store.located())try{p=SolarSchedule.plan(System.currentTimeMillis(),zone,draftCity!=null?draftCity.lat:co.store.lat(),draftCity!=null?draftCity.lon:co.store.lon(),riseDraft,setDraft);}catch(Exception ignored){}
-        DateTimeFormatter f=DateTimeFormatter.ofPattern("HH:mm",AppLanguage.locale(this)).withZone(zone);
-        offsetFields(p==null?null:p.sunrise,riseDraft,riseSolar,riseOffset,riseEffective,true,f);
-        offsetFields(p==null?null:p.sunset,setDraft,setSolar,setOffset,setEffective,false,f);
-        risePreview.preview(riseDraft,p!=null&&p.sunrise!=null);setPreview.preview(setDraft,p!=null&&p.sunset!=null);
+        updateSolarTimes();
         updating=true;enabled.setChecked(co.store.enabled());updating=false;
         boolean incomplete=!co.store.located()||co.service==null;
         setup.setVisibility(incomplete?View.VISIBLE:View.GONE);setup.setText(!co.store.located()?getString(R.string.choose_city_start):getString(R.string.enable_accessibility));
         boolean legacy=co.store.config.getBoolean("offsetReview",false);review.setVisibility(legacy?View.VISIBLE:View.GONE);review.setText(getString(R.string.legacy_offset_review));
-        ui.enabled(save,dirty());saveHint.setText(getString(dirty()?R.string.save_hint:R.string.no_unsaved_changes));
+        updateSaveState();
     }
-    private void offsetFields(Long instant,int offset,TextView raw,TextView delta,TextView effect,boolean morning,DateTimeFormatter f){
-        raw.setText(instant==null?(co.store.located()||draftCity!=null?getString(R.string.solar_event_unavailable):getString(R.string.choose_location_times)):(morning?getString(R.string.sunrise_at_prefix):getString(R.string.sunset_at_prefix))+f.format(Instant.ofEpochMilli(instant)));
-        delta.setText(offsetText(offset));effect.setText(instant==null?getString(R.string.time_not_set):getString(morning?R.string.switch_day_at:R.string.switch_night_at,f.format(Instant.ofEpochMilli(instant+offset*60000L))));
+    private void updateSolarTimes(){
+        ZoneId zone=draftCity!=null?ZoneId.of(draftCity.zone):co.store.zone();
+        boolean located=draftCity!=null||co.store.located();
+        if(located){
+            double lat=draftCity!=null?draftCity.lat:co.store.lat(),lon=draftCity!=null?draftCity.lon:co.store.lon();
+            LocalDate date=LocalDate.now(zone);
+            if(!date.equals(solarDate)||!zone.equals(solarZone)||lat!=solarLat||lon!=solarLon){
+                solarRise=null;solarSet=null;solarDate=null;
+                try{
+                    solarRise=SolarSchedule.event(date,zone,lat,lon,true);solarSet=SolarSchedule.event(date,zone,lat,lon,false);
+                    solarDate=date;solarZone=zone;solarLat=lat;solarLon=lon;
+                }catch(Exception ignored){}
+            }
+        }else{solarRise=null;solarSet=null;solarDate=null;}
+        if(solarFormatter==null||!zone.equals(solarFormatter.getZone()))solarFormatter=DateTimeFormatter.ofPattern("HH:mm",AppLanguage.locale(this)).withZone(zone);
+        String unavailable=getString(located?R.string.solar_event_unavailable:R.string.choose_location_times);
+        riseCard.times(solarRise,solarFormatter,unavailable);setCard.times(solarSet,solarFormatter,unavailable);
     }
     private LinearLayout actionArea(){
         LinearLayout area=ui.column();area.setPadding(0,ui.dp(12),0,0);

@@ -110,7 +110,7 @@
     <string name="guide_location">"Tocca il nome della città nella home per cercarne un’altra o usare la posizione del telefono."</string>
     <string name="guide_times_title">"2. Regola i tuoi orari"</string>
     <string name="guide_times">"Sposta i cursori per anticipare o posticipare il cambio rispetto ad alba e tramonto, poi premi Salva."</string>
-    <string name="guide_preview">"Sole e luna mostrano la luce naturale all’orario scelto. Il gradiente blu e dorato distingue il tema scuro e chiaro di Maps. La tacca centrale indica alba o tramonto."</string>
+    <string name="guide_preview">"Il cielo, il sole e la luna seguono lo slider. Al centro, entrambi gli astri si intravedono all’orizzonte. Confronta l’orario naturale con quello del cambio di Maps. Tocca l’orario naturale per ripristinare lo slider."</string>
     <string name="guide_automation_title">"3. Attiva l’automazione"</string>
     <string name="guide_automation">"Con Android Auto collegato, HelioVeer applica il cambio quando il telefono è sbloccato. Usa il telefono solo quando sei fermo."</string>
     <string name="review_setup">"Rivedi la configurazione iniziale"</string>
@@ -175,7 +175,7 @@
     <string name="finish_setup">"Completa configurazione"</string>
     <string name="menu_preferences">"Preferenze"</string>
     <string name="menu_support">"Aiuto e informazioni"</string>
-    <string name="automation_help">"Applica gli orari con Android Auto collegato e il telefono sbloccato."</string>
+    <string name="automation_help">"Con Android Auto e telefono sbloccato."</string>
     <string name="no_unsaved_changes">"Nessuna modifica da salvare"</string>
     <string name="save_and_exit">"Salva ed esci"</string>
     <string name="accessibility_setup_help">"Necessaria per cambiare la preferenza giorno/notte di Android Auto sul telefono sbloccato."</string>
@@ -193,4 +193,10 @@
     <string name="switch_to_english">"Passa all’inglese"</string>
     <string name="switch_to_italian">"Passa all’italiano"</string>
     <string name="catalog_names_update">"Aggiorna il catalogo per cercare anche i nomi italiani e inglesi."</string>
+    <string name="natural_sunrise">"Alba naturale"</string>
+    <string name="natural_sunset">"Tramonto naturale"</string>
+    <string name="switch_day_label">"Passaggio a giorno"</string>
+    <string name="switch_night_label">"Passaggio a notte"</string>
+    <string name="reset_solar_time">"Ripristina l’orario naturale: %1$s"</string>
+    <string name="sun_and_moon">"Sole e luna"</string>
 </resources>

@@ -10,6 +10,7 @@ Your maps, in time with the sun. HelioVeer is a native Android app that adjusts 
 
 * **Sunrise and sunset scheduling**: Solar times are calculated on your phone, without a weather service.
 * **Independent offsets**: Adjust each change by up to 120 minutes before or after the solar event, in 5-minute steps.
+* **Live home previews**: Compare each natural solar time with the selected Maps change time. Sun, moon and sky follow the slider immediately; tap the natural time to reset it. The home adapts to the available height and remains scrollable on smaller screens or with enlarged text.
 * **Worldwide city search**: Find places through Open-Meteo, using GeoNames data, or use your phone's location.
 * **Optional offline catalog**: Download a GeoNames catalog to find additional cities without a connection, using available Italian, English and local name variants. Update an older catalog to add these variants. Your saved city works offline even without this download.
 * **Italian and English**: Tap the flag in the menu to switch languages. Your selection is saved independently of the phone language; the same control is available during initial setup.
@@ -64,7 +65,7 @@ cd HelioVeer
 python scripts/check.py
 ```
 
-This runs 139 JVM checks for automation, solar scheduling, appearance, event timing, navigation, language handling and offline names, plus 14 SQLite search checks, and validates the 193 English/Italian string resources.
+This runs 1,057 JVM checks for automation, solar scheduling, scene geometry, adaptive sizing, appearance, event timing, navigation, language handling and offline names, plus 14 SQLite search checks, and validates the 199 English/Italian string resources.
 
 #### 3. Build a Development APK
 

@@ -110,7 +110,7 @@
     <string name="guide_location">"Tap the city name on the home screen to find another city or use phone location."</string>
     <string name="guide_times_title">"2. Adjust your times"</string>
     <string name="guide_times">"Move the sliders to change the theme before or after sunrise and sunset, then tap Save."</string>
-    <string name="guide_preview">"The sun and moon show natural light at your chosen time. Blue and gold indicate the dark and light Maps themes. The centre mark shows sunrise or sunset."</string>
+    <string name="guide_preview">"The sky, sun and moon follow the slider. At the centre, both bodies peek above the horizon. Compare the natural time with the Maps change time. Tap the natural time to reset the slider."</string>
     <string name="guide_automation_title">"3. Enable automation"</string>
     <string name="guide_automation">"With Android Auto connected, HelioVeer applies the change when the phone is unlocked. Only use your phone while parked."</string>
     <string name="review_setup">"Review initial setup"</string>
@@ -175,7 +175,7 @@
     <string name="finish_setup">"Finish setup"</string>
     <string name="menu_preferences">"Preferences"</string>
     <string name="menu_support">"Help and information"</string>
-    <string name="automation_help">"Applies your schedule with Android Auto connected and your phone unlocked."</string>
+    <string name="automation_help">"With Android Auto and an unlocked phone."</string>
     <string name="no_unsaved_changes">"No changes to save"</string>
     <string name="save_and_exit">"Save and exit"</string>
     <string name="accessibility_setup_help">"Required to change the day/night preference in Android Auto on your unlocked phone."</string>
@@ -193,4 +193,10 @@
     <string name="switch_to_english">"Switch to English"</string>
     <string name="switch_to_italian">"Switch to Italian"</string>
     <string name="catalog_names_update">"Update the catalog to search Italian and English names too."</string>
+    <string name="natural_sunrise">"Natural sunrise"</string>
+    <string name="natural_sunset">"Natural sunset"</string>
+    <string name="switch_day_label">"Switch to Day"</string>
+    <string name="switch_night_label">"Switch to Night"</string>
+    <string name="reset_solar_time">"Reset to the natural time: %1$s"</string>
+    <string name="sun_and_moon">"Sun and moon"</string>
 </resources>

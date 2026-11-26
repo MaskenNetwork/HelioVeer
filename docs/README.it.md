@@ -12,6 +12,7 @@ Il tema delle mappe, al ritmo del sole. HelioVeer è un'app Android nativa che r
 
 * Calcolo di alba e tramonto sul telefono, senza API meteo.
 * Due cursori indipendenti, da −120 a +120 minuti, con intervalli di 5 minuti.
+* Anteprime della home in tempo reale, con sole, luna e cielo collegati ai cursori e confronto tra orario naturale e orario del cambio. Tocca l’orario naturale per ripristinarlo. La home si adatta all’altezza disponibile e resta scorrevole sugli schermi piccoli o con testo ingrandito.
 * Ricerca mondiale tramite Open-Meteo, con dati GeoNames, oppure posizione del telefono.
 * Catalogo GeoNames offline facoltativo, con i nomi italiani, inglesi e locali disponibili. Aggiorna un catalogo precedente per aggiungere i nomi alternativi. La città già salvata funziona senza rete anche senza scaricarlo.
 * Interfaccia e ricerca online in italiano o inglese: tocca la bandiera nel menu per cambiare lingua. La scelta viene salvata indipendentemente dalla lingua del telefono; il selettore è disponibile anche nella configurazione iniziale.
