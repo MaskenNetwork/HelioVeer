@@ -1,0 +1,39 @@
+# Build output, local toolchains and editor state
+app/build/
+.tools/
+.idea/
+.vscode/
+__pycache__/
+*.py[cod]
+local.properties
+.DS_Store
+Thumbs.db
+
+# Private credentials and signing material
+.env
+.env.*
+!.env.example
+**/signing/
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.pem
+*.key
+credentials.json
+
+# Device data and private investigation artifacts
+analysis/
+diagnostic/
+backups/
+shared_prefs/
+*.sqlite
+*.sqlite-*
+*.db
+*.log
+*.jsonl
+
+# APKs belong to GitHub Releases, not source history
+*.apk
+*.aab
+*.idsig

@@ -1,0 +1,99 @@
+package it.helioveer.app;
+
+import java.time.*;
+
+public final class CoreChecks {
+    static int checks;
+    static void check(boolean value, String message) { checks++; if (!value) throw new AssertionError(message); }
+    static long time(String value) { return Instant.parse(value).toEpochMilli(); }
+    static AutomationState state() { AutomationState s = new AutomationState(); s.reconcile(2,"2026-11-23:rise","day"); return s; }
+    public static void main(String[] args) {
+        AutomationState s = state(); long token = s.generation;
+        check(s.pending, "Connection requires an application");
+        check(!s.canStart(true, false, 0), "Locked phone defers change");
+        check(s.shouldNotify(true), "First event permits notification");
+        s.markNotified(); s.dismiss(token);
+        s.start(); s.interrupted(1000);
+        check(!s.canStart(true,true,30999), "Never retry before 30 seconds");
+        check(s.canStart(true,true,31000), "Retry at 30 seconds");
+        check(!s.shouldNotify(true), "Retry must not resurrect dismissed notification");
+        check(!s.reconcile(2,"2026-11-23:rise","day"), "Repeated provider events are idempotent");
+        check(!s.reconcile(-1,"2026-11-23:rise","day"), "Provider errors do not invent reconnects");
+        check(s.connected && s.generation == token, "Unknown state preserves session identity");
+        s.recoverAfterProcessDeath();
+        check(!s.shouldNotify(true) && s.retryAt == 31000, "Process restart preserves cooldown and notification state");
+        check(s.reconcile(2,"2026-11-23:set","night"), "Clock boundary creates new event");
+        check(s.shouldNotify(true) && s.target.equals("night"), "New time can alert and supersedes stale target");
+        s.dismiss(token); check(s.dismissed != s.generation,"Old delete intents cannot dismiss a new event");
+        s.completed(token); check(s.pending,"Old completion cannot complete new event");
+        s.completed(s.generation); check(!s.pending && !s.shouldNotify(true),"Verified success clears pending alert");
+        s.reconcile(0,"2026-11-23:set","night");
+        s.reconcile(2,"2026-11-23:set","night");
+        check(s.shouldNotify(true) && s.pending,"Reconnect rearms even with same clock target");
+        s.start(); s.recoverAfterProcessDeath(); check(s.pending && !s.inFlight,"Interrupted process resumes pending change");
+        s.temporary = true; s.reconcile(0,s.slot,s.target); check(s.pending && s.temporary,"Interrupted refresh retains repair journal");
+        check(!s.canStart(false,true,999999),"Disabled app never acts");
+        check(!s.canStart(true,true,999999),"Disconnected app never acts");
+        ZoneId rome = ZoneId.of("Europe/Rome");
+        SolarSchedule.Plan winter = SolarSchedule.plan(time("2026-11-23T12:00:00Z"),rome,41.9028,12.4964,0,0);
+        check(winter.target.equals("day"),"Rome winter noon is day");
+        long rise = winter.sunrise, set = winter.sunset;
+        check(Math.abs(rise-time("2026-11-23T06:11:00Z")) < 12*60000,"Rome winter sunrise reference tolerance");
+        check(Math.abs(set-time("2026-11-23T15:43:00Z")) < 12*60000,"Rome winter sunset reference tolerance");
+        check(SolarSchedule.plan(set-1,rome,41.9028,12.4964,0,0).target.equals("day"),"Before sunset");
+        check(SolarSchedule.plan(set,rome,41.9028,12.4964,0,0).target.equals("night"),"At sunset");
+        check(SolarSchedule.plan(set-20*60000,rome,41.9028,12.4964,0,-30).target.equals("night"),"Independent sunset advance");
+        check(SolarSchedule.plan(rise+20*60000,rome,41.9028,12.4964,30,0).target.equals("night"),"Independent sunrise delay");
+        SolarSchedule.Plan late = SolarSchedule.plan(time("2026-11-24T11:00:00Z"),rome,41.9028,12.4964,0,0);
+        check(late.target.equals("day") && !late.slot.equals(winter.slot),"Late unlock recalculates latest event");
+        SolarSchedule.Plan summer = SolarSchedule.plan(time("2026-06-21T12:00:00Z"),rome,41.9028,12.4964,0,0);
+        check(Instant.ofEpochMilli(summer.sunrise).atZone(rome).getHour()==5,"Summer uses local DST");
+        for (String day : new String[]{"2026-03-28","2026-03-29","2026-10-24","2026-10-25"}) {
+            SolarSchedule.Plan p = SolarSchedule.plan(time(day+"T12:00:00Z"),rome,41.9,12.5,0,0);
+            check(p.next > time(day+"T12:00:00Z") && p.target.equals("day"),"DST date transition "+day);
+        }
+        SolarSchedule.Plan polar = SolarSchedule.plan(time("2026-06-21T12:00:00Z"),ZoneId.of("Arctic/Longyearbyen"),78.2,15.6,0,0);
+        check(polar.target.equals("day") && polar.sunrise==null,"Polar day without NaNs");
+        check(SolarSchedule.plan(time("2026-12-21T12:00:00Z"),ZoneId.of("Arctic/Longyearbyen"),78.2,15.6,0,0).target.equals("night"),"Polar night");
+        for (String tz : new String[]{"Pacific/Kiritimati","Pacific/Pago_Pago"}) {
+            SolarSchedule.Plan p = SolarSchedule.plan(time("2026-06-21T12:00:00Z"),ZoneId.of(tz),0,tz.contains("Kiritimati")?-157.4:-170.7,0,0);
+            check(p.sunrise!=null && p.sunset!=null && p.next>time("2026-06-21T12:00:00Z"),"Date line "+tz);
+        }
+        boolean rejected=false; try { SolarSchedule.plan(0,rome,Double.NaN,0,0,0); } catch(IllegalArgumentException e) { rejected=true; }
+        check(rejected,"Reject invalid coordinates");
+        rejected=false;try{SolarSchedule.plan(0,rome,40,12,Integer.MIN_VALUE,0);}catch(IllegalArgumentException e){rejected=true;}
+        check(rejected,"Reject integer overflow in offsets");
+        s=state();s.start();s.completed(s.generation-1);check(s.inFlight,"Stale completion must not clear an active operation");
+        String[][] transitions={{"night","night","day"},{"day","day","night"},
+                {"day","night","night"},{"night","day","day"},{"car","day","day"},{"car","night","night"}};
+        for(String[] t:transitions)check(ThemeTransition.firstSelection(t[0],t[1]).equals(t[2]),
+                "Real preference transition for current="+t[0]+", target="+t[1]);
+        check(ScheduleSettings.sliderOffset(173)==120,"Migration caps legacy offset at 120");
+        check(ScheduleSettings.sliderOffset(-173)==-120,"Migration caps negative legacy offset");
+        check(ScheduleSettings.sliderOffset(17)==15&&ScheduleSettings.sliderOffset(-17)==-15,"Migration rounds symmetrically to five minutes");
+        check(ScheduleSettings.sliderOffset(Integer.MIN_VALUE)==-120,"Slider migration cannot overflow");
+        check(ScheduleSettings.valid(0)&&ScheduleSettings.valid(-120)&&!ScheduleSettings.valid(123)&&!ScheduleSettings.valid(17),"Only allowed slider values accepted");
+        s=state();s.completed(s.generation);String slot=s.slot;
+        check(s.reconcile(2,slot,"night")&&s.pending,"New desired theme in same solar slot triggers application");
+        check(AppearanceSettings.resolve(null,false,false).equals("system"),"New installs follow the phone appearance");
+        check(AppearanceSettings.resolve(null,true,true).equals("dark"),"Existing explicit dark appearance is preserved");
+        check(AppearanceSettings.resolve(null,true,false).equals("light"),"Existing explicit light appearance is preserved");
+        check(AppearanceSettings.resolve("system",true,true).equals("system"),"System selection supersedes the legacy dark setting");
+        check(AppearanceSettings.dark("system",true)&&!AppearanceSettings.dark("system",false),"Automatic appearance tracks both phone modes");
+        check(AppearanceSettings.dark("dark",false)&&!AppearanceSettings.dark("light",true),"Manual appearance overrides phone mode");
+        check(AppearanceSettings.resolve("unknown",false,true).equals("system"),"Invalid stored mode falls back to system");
+        // Regression captured on the Pixel: RecyclerView scroll queued 94ms before reveal,
+        // delivered 10ms after it, with 441521ms of accumulated deep sleep.
+        long revealUptime=1000000,attemptUptime=999640,queuedScroll=999906,deepSleep=441521;
+        check(!PhoneEventTiming.inActionWindow(revealUptime-94,revealUptime),"An older layout callback is not attributed to the latest click");
+        check(PhoneEventTiming.inActionWindow(revealUptime-7,revealUptime),"The captured retiring-dialog event falls within the pending action window");
+        check(PhoneEventTiming.inActionWindow(revealUptime+10,revealUptime),"Own click remains correlated after deep sleep when both clocks use uptime");
+        check(!PhoneEventTiming.inActionWindow(revealUptime+10,revealUptime+deepSleep),"Mixed elapsed/uptime clocks would misclassify the captured device state");
+        check(!PhoneEventTiming.inActionWindow(revealUptime+950,revealUptime),"Late unrelated input does not match an old action");
+        check(PhoneEventTiming.viewportUpdate(revealUptime+108,revealUptime+372,attemptUptime,revealUptime),"Captured scroll from reveal is still owned after a subsequent click");
+        check(PhoneEventTiming.viewportUpdate(queuedScroll,revealUptime+10,attemptUptime,revealUptime),"Viewport settling accepts the earlier queued layout callback");
+        check(!PhoneEventTiming.viewportUpdate(revealUptime+1000,revealUptime+1001,attemptUptime,revealUptime),"Fresh scrolling outside the viewport settling window is not ignored");
+        check(!PhoneEventTiming.viewportUpdate(attemptUptime-1,revealUptime+10,attemptUptime,revealUptime),"Old-attempt scroll callbacks cannot become owned viewport updates");
+        System.out.println("PASS: "+checks+" policy, solar, appearance and event-timing checks");
+    }
+}

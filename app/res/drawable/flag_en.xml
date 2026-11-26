@@ -1,0 +1,21 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="24dp" android:height="20dp" android:viewportWidth="24" android:viewportHeight="20">
+    <!-- Adapted from MaskenNetwork/Travel_Route_Animation GlobalActions.tsx (MIT, copyright 2026 MaskenNetwork). -->
+    <group>
+        <clip-path android:pathData="M2,0.5 H22 Q23.5,0.5 23.5,2 V18 Q23.5,19.5 22,19.5 H2 Q0.5,19.5 0.5,18 V2 Q0.5,0.5 2,0.5 Z" />
+        <path android:fillColor="#1F3F8B" android:pathData="M0,0 H24 V20 H0 Z" />
+        <path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="6" android:pathData="M-3,0 L27,20 M-3,20 L27,0" />
+        <path android:fillColor="#00000000" android:strokeColor="#D62612" android:strokeWidth="2" android:pathData="M-3,0 L27,20 M-3,20 L27,0" />
+        <path android:fillColor="#00000000" android:strokeColor="#FFFFFF" android:strokeWidth="6" android:pathData="M12,0 V20 M0,10 H24" />
+        <path android:fillColor="#00000000" android:strokeColor="#D62612" android:strokeWidth="4" android:pathData="M12,0 V20 M0,10 H24" />
+        <path android:pathData="M0,0 H24 V20 H0 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:startX="0" android:startY="0" android:endX="0" android:endY="20" android:type="linear">
+                    <item android:offset="0" android:color="#40FFFFFF" />
+                    <item android:offset="0.5" android:color="#00FFFFFF" />
+                    <item android:offset="1" android:color="#26000000" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+    <path android:fillColor="#00000000" android:strokeColor="#99FFFFFF" android:strokeWidth="1" android:pathData="M2,0.5 H22 Q23.5,0.5 23.5,2 V18 Q23.5,19.5 22,19.5 H2 Q0.5,19.5 0.5,18 V2 Q0.5,0.5 2,0.5 Z" />
+</vector>
