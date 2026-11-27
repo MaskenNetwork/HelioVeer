@@ -8,8 +8,6 @@ import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.*;
 import android.provider.Settings;
-import android.text.*;
-import android.text.style.*;
 import android.view.*;
 import android.widget.*;
 import java.time.*;
@@ -22,7 +20,9 @@ public final class MainActivity extends Activity {
     private final Bundle scrollPositions=new Bundle();
     int riseDraft,setDraft;
     private LinearLayout root,body;private ScrollView scroll;
-    private Button city,save,setup;private Switch enabled;
+    private FrameLayout backdrop;
+    private Button changeCity,save,setup;private Switch enabled;
+    private TextView city,cityPending;
     private TextView review,introStatus,saveHint;
     private SolarCard riseCard,setCard;private SettingsPanel settings;private Dialog drawer;
     private LocalDate solarDate;private ZoneId solarZone;private double solarLat=Double.NaN,solarLon=Double.NaN;
@@ -30,6 +30,7 @@ public final class MainActivity extends Activity {
     Dialog cityDialog;
     private boolean updating;private int resumeScroll;
     private final Runnable refresh=new Runnable(){public void run(){render();handler.postDelayed(this,1000);}};
+    private final ViewTreeObserver.OnGlobalLayoutListener homeLayoutListener=this::fitHomeScenes;
 
     @Override protected void attachBaseContext(Context base){AppLanguage.initialize(base);super.attachBaseContext(AppLanguage.wrap(base));}
     @Override public void onCreate(Bundle state){
@@ -45,20 +46,25 @@ public final class MainActivity extends Activity {
         if(state!=null&&state.getBoolean("menuOpen",false)&&navigation.showsMenu())handler.post(this::openMenu);
     }
     private boolean section(){return navigation.section();}
+    private void detachHomeLayoutListener(){
+        if(root!=null&&root.getViewTreeObserver().isAlive())root.getViewTreeObserver().removeOnGlobalLayoutListener(homeLayoutListener);
+    }
     void build(){
+        detachHomeLayoutListener();
         settings=null;city=null;introStatus=null;riseCard=null;setCard=null;root=ui.column();root.setBackgroundColor(ui.bg);
         root.setPadding(ui.dp(18),ui.dp(8),ui.dp(18),ui.dp(8));
-        root.setOnApplyWindowInsetsListener((v,insets)->{root.setPadding(Math.max(ui.dp(18),insets.getSystemWindowInsetLeft()),insets.getSystemWindowInsetTop()+ui.dp(4),Math.max(ui.dp(18),insets.getSystemWindowInsetRight()),insets.getSystemWindowInsetBottom()+ui.dp(8));return insets;});
+        root.setOnApplyWindowInsetsListener((v,insets)->{v.setPadding(Math.max(ui.dp(18),insets.getSystemWindowInsetLeft()),insets.getSystemWindowInsetTop()+ui.dp(4),Math.max(ui.dp(18),insets.getSystemWindowInsetRight()),insets.getSystemWindowInsetBottom()+ui.dp(8));return insets;});
         getWindow().setStatusBarColor(ui.bg);getWindow().setNavigationBarColor(ui.bg);
         getWindow().getDecorView().setSystemUiVisibility(ui.dark?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
-        FrameLayout backdrop=new FrameLayout(this);backdrop.setBackgroundColor(ui.bg);
-        backdrop.addView(root,new FrameLayout.LayoutParams(Math.min(getResources().getDisplayMetrics().widthPixels,ui.dp(640)),-1,Gravity.TOP|Gravity.CENTER_HORIZONTAL));setContentView(backdrop);buildBar();
+        if(backdrop==null){backdrop=new FrameLayout(this);backdrop.setBackgroundColor(ui.bg);setContentView(backdrop);}
+        else backdrop.removeAllViews();
+        backdrop.addView(root,new FrameLayout.LayoutParams(Math.min(getResources().getDisplayMetrics().widthPixels,ui.dp(640)),-1,Gravity.TOP|Gravity.CENTER_HORIZONTAL));buildBar();
         scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setClipToPadding(false);scroll.setVerticalScrollBarEnabled(false);scroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
         body=ui.column();body.setPadding(0,ui.dp(4),0,ui.dp(4));scroll.addView(body);root.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         if(section())settings=new SettingsPanel(this,body,navigation.sectionName());
         else if(navigation.setup())intro();else buildHome();
-        if(riseCard!=null)root.getViewTreeObserver().addOnGlobalLayoutListener(this::fitHomeScenes);
-        if(resumeScroll>0){int y=resumeScroll;scroll.post(()->scroll.scrollTo(0,y));resumeScroll=0;}
+        if(riseCard!=null)root.getViewTreeObserver().addOnGlobalLayoutListener(homeLayoutListener);
+        if(resumeScroll>0){int y=resumeScroll;ScrollView target=scroll;target.post(()->{if(target==scroll)target.scrollTo(0,y);});resumeScroll=0;}
         root.requestApplyInsets();render();
     }
     private void buildBar(){
@@ -113,13 +119,20 @@ public final class MainActivity extends Activity {
         return flag;
     }
     private void buildHome(){
-        city=new Button(this);city.setAllCaps(false);city.setTextSize(22);city.setTypeface(Typeface.create("sans-serif-medium",0));city.setTextColor(ui.ink);
-        city.setPadding(ui.dp(12),ui.dp(8),ui.dp(12),ui.dp(8));city.setBackground(ui.surface(ui.card,20,true));city.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);city.setMinHeight(ui.dp(60));city.setIncludeFontPadding(false);city.setOnClickListener(v->CityPicker.show(this));
-        body.addView(city,new LinearLayout.LayoutParams(-1,-2));
-        LinearLayout automation=ui.card(body);automation.setPadding(ui.dp(12),ui.dp(4),ui.dp(12),ui.dp(4));
+        LinearLayout cityRow=ui.row();cityRow.setPadding(ui.dp(12),ui.dp(4),ui.dp(12),ui.dp(4));cityRow.setMinimumHeight(ui.dp(60));cityRow.setBackground(ui.surface(ui.card,20,true));
+        body.addView(cityRow,new LinearLayout.LayoutParams(-1,-2));
+        LinearLayout cityName=ui.column();cityName.setGravity(Gravity.CENTER_VERTICAL);cityRow.addView(cityName,new LinearLayout.LayoutParams(0,-2,1));
+        city=ui.add(cityName,"",22,ui.ink);city.setTypeface(Typeface.create("sans-serif-medium",0));city.setIncludeFontPadding(false);city.setLineSpacing(0,1);
+        cityPending=ui.add(cityName,getString(R.string.unsaved_changes),12,ui.muted);cityPending.setIncludeFontPadding(false);cityPending.setLineSpacing(0,1);cityPending.setVisibility(View.GONE);
+        changeCity=ui.button(cityRow,getString(R.string.change_city),false,v->CityPicker.show(this));changeCity.setTextSize(14);changeCity.setMinHeight(ui.dp(48));changeCity.setMinimumHeight(ui.dp(48));changeCity.setPadding(ui.dp(12),ui.dp(8),ui.dp(12),ui.dp(8));
+        LinearLayout.LayoutParams cityAction=new LinearLayout.LayoutParams(-2,-2);cityAction.setMarginStart(ui.dp(12));changeCity.setLayoutParams(cityAction);
+        LinearLayout automation=ui.card(body);automation.setPadding(ui.dp(12),ui.dp(8),ui.dp(12),ui.dp(8));
         LinearLayout.LayoutParams automationParams=(LinearLayout.LayoutParams)automation.getLayoutParams();automationParams.topMargin=ui.dp(8);automation.setLayoutParams(automationParams);
-        enabled=ui.toggle(getString(R.string.automation),co.store.enabled());enabled.setMinHeight(ui.dp(48));enabled.setPadding(0,ui.dp(4),0,ui.dp(4));automation.addView(enabled,new LinearLayout.LayoutParams(-1,-2));
-        TextView automationHelp=ui.add(automation,getString(R.string.automation_help),12,ui.muted);automationHelp.setIncludeFontPadding(false);automationHelp.setLineSpacing(0,1);
+        LinearLayout automationRow=ui.row();automation.addView(automationRow,new LinearLayout.LayoutParams(-1,-2));
+        LinearLayout automationCopy=ui.column();automationCopy.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);automationRow.addView(automationCopy,new LinearLayout.LayoutParams(0,-2,1));
+        TextView automationTitle=ui.add(automationCopy,getString(R.string.automation),16,ui.ink);automationTitle.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);automationTitle.setIncludeFontPadding(false);automationTitle.setLineSpacing(0,1);
+        TextView automationHelp=ui.add(automationCopy,getString(R.string.automation_help),12,ui.muted);automationHelp.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);automationHelp.setIncludeFontPadding(false);automationHelp.setLineSpacing(0,1);
+        enabled=ui.toggle("",co.store.enabled());enabled.setMinHeight(ui.dp(48));enabled.setMinimumWidth(ui.dp(48));enabled.setGravity(Gravity.CENTER);enabled.setPadding(ui.dp(8),0,0,0);enabled.setContentDescription(getString(R.string.automation)+". "+getString(R.string.automation_help));automationRow.addView(enabled,new LinearLayout.LayoutParams(-2,-2));
         enabled.setOnCheckedChangeListener((button,value)->{
             if(updating)return;
             if(value&&(!co.store.located()||co.service==null)){updating=true;enabled.setChecked(false);updating=false;
@@ -151,7 +164,9 @@ public final class MainActivity extends Activity {
             LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)child.getLayoutParams();
             content+=child.getMeasuredHeight()+lp.topMargin+lp.bottomMargin;
         }
-        int other=content-riseCard.sceneHeight()-setCard.sceneHeight();
+        // LayoutParams may already contain the next requested height during this pass.
+        // Subtract measured heights so repeated callbacks use one stable snapshot.
+        int other=content-riseCard.measuredSceneHeight()-setCard.measuredSceneHeight();
         int height=SolarScene.fitHeight(scroll.getHeight(),other,ui.dp(SolarScene.MIN_HEIGHT),ui.dp(SolarScene.MAX_HEIGHT));
         riseCard.sceneHeight(height);setCard.sceneHeight(height);
     }
@@ -181,10 +196,9 @@ public final class MainActivity extends Activity {
         if(city==null)return;
         String name=draftCity!=null?draftCity.name:co.store.cityName();
         if(draftCity==null&&co.store.located()&&co.store.genericCityName())name=getString(R.string.your_location);
-        String subtitle=draftCity!=null?getString(R.string.change_city_unsaved):getString(R.string.change_city);
-        SpannableString text=new SpannableString(name+"\n"+subtitle);int start=name.length()+1;
-        text.setSpan(new RelativeSizeSpan(12f/22),start,text.length(),0);text.setSpan(new ForegroundColorSpan(ui.blue),start,text.length(),0);text.setSpan(new StyleSpan(Typeface.NORMAL),start,text.length(),0);
-        if(!text.toString().contentEquals(city.getText()))city.setText(text);city.setContentDescription(getString(R.string.change_city_prefix)+name);
+        if(!name.contentEquals(city.getText()))city.setText(name);
+        cityPending.setVisibility(draftCity!=null?View.VISIBLE:View.GONE);
+        changeCity.setContentDescription(getString(R.string.change_city_prefix)+name+(draftCity!=null?". "+getString(R.string.unsaved_changes):""));
         updateSolarTimes();
         updating=true;enabled.setChecked(co.store.enabled());updating=false;
         boolean incomplete=!co.store.located()||co.service==null;
@@ -265,5 +279,5 @@ public final class MainActivity extends Activity {
         if(dirty())new AlertDialog.Builder(this).setTitle(getString(R.string.unsaved_changes)).setMessage(getString(R.string.save_before_exit)).setPositiveButton(getString(R.string.save_and_exit),(d,w)->{if(saveSettings())finish();}).setNegativeButton(getString(R.string.exit_without_saving),(d,w)->finish()).setNeutralButton(getString(R.string.stay),null).show();else finish();
     }
     void toast(String value){Toast.makeText(this,value,Toast.LENGTH_SHORT).show();}
-    @Override protected void onDestroy(){if(drawer!=null)drawer.dismiss();if(cityDialog!=null)cityDialog.dismiss();super.onDestroy();}
+    @Override protected void onDestroy(){detachHomeLayoutListener();if(drawer!=null)drawer.dismiss();if(cityDialog!=null)cityDialog.dismiss();super.onDestroy();}
 }

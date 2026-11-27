@@ -107,7 +107,7 @@
     <string name="remove_failed">"Could not remove the catalog"</string>
     <string name="saved_city_offline">"Your selected city works offline even without this download."</string>
     <string name="guide_location_title">"1. Choose a location"</string>
-    <string name="guide_location">"Tap the city name on the home screen to find another city or use phone location."</string>
+    <string name="guide_location">"Tap Change city on the home screen to find another city or use phone location."</string>
     <string name="guide_times_title">"2. Adjust your times"</string>
     <string name="guide_times">"Move the sliders to change the theme before or after sunrise and sunset, then tap Save."</string>
     <string name="guide_preview">"The sky, sun and moon follow the slider. At the centre, both bodies peek above the horizon. Compare the natural time with the Maps change time. Tap the natural time to reset the slider."</string>
@@ -116,7 +116,7 @@
     <string name="review_setup">"Review initial setup"</string>
     <string name="tagline">"Your maps, in time with the sun."</string>
     <string name="about_description">"Adjusts the Maps theme in Android Auto to sunrise and sunset times."</string>
-    <string name="version">"Version 0.4.2"</string>
+    <string name="version">"Version %1$s"</string>
     <string name="geographic_data">"Geographic data"</string>
     <string name="data_sources">"Online city search: Open-Meteo, using GeoNames data.\nOptional offline catalog: downloaded from GeoNames · CC BY 4.0.\nSunrise and sunset: calculated on your phone."</string>
     <string name="geonames_license">"GeoNames · source and license"</string>
@@ -199,4 +199,8 @@
     <string name="switch_night_label">"Switch to Night"</string>
     <string name="reset_solar_time">"Reset to the natural time: %1$s"</string>
     <string name="sun_and_moon">"Sun and moon"</string>
+    <string name="github_repository">"GitHub repository"</string>
+    <string name="donation">"Donation"</string>
+    <string name="donation_help">"If HelioVeer is useful to you, you can support the project with a donation."</string>
+    <string name="donate_paypal">"Donate via PayPal"</string>
 </resources>

@@ -1,12 +1,18 @@
 # Changelog
 
-## Unreleased
+## 0.4.3
 
+Home redesign and navigation fixes. Updates from 0.4.2 preserve settings and permissions; the package and release signing identity are unchanged.
+
+* Fixed home layout observers accumulating across menu navigation and recalculating sizes from pending layout requests. Returning from another section keeps one stable home layout.
+* City name and Change city action now share one row; the Automation title and explanation stay left aligned and vertically centred beside the switch.
+* About places the logo beside the title and tagline, includes the GitHub repository and adds a Donation section linking to the same PayPal page as the README.
+* About reads the installed package version instead of a hardcoded version string.
 * Home previews now show a curved sun/moon path, a changing sky and two horizon slivers at zero. The logo-inspired sun and crescent share the same body diameter; the moon's three stars fade as whole shapes near the horizon.
 * Natural sunrise/sunset times appear beside the selected Maps change times. Sliders update the scene immediately and retain the −120/+120 minute scale. Tapping a natural time resets its slider.
 * More compact city, automation and save controls; scene heights adapt to the measured viewport, with scrolling retained for small screens and enlarged text. Clock columns stack when enlarged numbers cannot fit side by side.
 * Daily solar times are cached by date, location and time zone instead of recalculating the whole schedule while dragging.
-* 918 additional JVM checks for scene geometry, whole stars and adaptive sizing; 199 matching English/Italian resources.
+* 918 additional JVM checks for scene geometry, whole stars and adaptive sizing; 203 matching English/Italian resources.
 
 ## 0.4.2
 

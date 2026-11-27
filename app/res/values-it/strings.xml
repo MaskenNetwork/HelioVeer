@@ -107,7 +107,7 @@
     <string name="remove_failed">"Rimozione non riuscita"</string>
     <string name="saved_city_offline">"La città già scelta funziona senza rete anche senza questo download."</string>
     <string name="guide_location_title">"1. Scegli la località"</string>
-    <string name="guide_location">"Tocca il nome della città nella home per cercarne un’altra o usare la posizione del telefono."</string>
+    <string name="guide_location">"Tocca Cambia città nella home per cercarne un’altra o usare la posizione del telefono."</string>
     <string name="guide_times_title">"2. Regola i tuoi orari"</string>
     <string name="guide_times">"Sposta i cursori per anticipare o posticipare il cambio rispetto ad alba e tramonto, poi premi Salva."</string>
     <string name="guide_preview">"Il cielo, il sole e la luna seguono lo slider. Al centro, entrambi gli astri si intravedono all’orizzonte. Confronta l’orario naturale con quello del cambio di Maps. Tocca l’orario naturale per ripristinare lo slider."</string>
@@ -116,7 +116,7 @@
     <string name="review_setup">"Rivedi la configurazione iniziale"</string>
     <string name="tagline">"Il tema delle mappe, al ritmo del sole."</string>
     <string name="about_description">"Adatta il tema di Maps in Android Auto agli orari di alba e tramonto."</string>
-    <string name="version">"Versione 0.4.2"</string>
+    <string name="version">"Versione %1$s"</string>
     <string name="geographic_data">"Dati geografici"</string>
     <string name="data_sources">"Ricerca città online: Open-Meteo, con dati GeoNames.\nCatalogo offline facoltativo: scaricato da GeoNames · CC BY 4.0.\nAlba e tramonto: calcolati sul telefono."</string>
     <string name="geonames_license">"GeoNames · fonte e licenza"</string>
@@ -199,4 +199,8 @@
     <string name="switch_night_label">"Passaggio a notte"</string>
     <string name="reset_solar_time">"Ripristina l’orario naturale: %1$s"</string>
     <string name="sun_and_moon">"Sole e luna"</string>
+    <string name="github_repository">"Repository GitHub"</string>
+    <string name="donation">"Donazioni"</string>
+    <string name="donation_help">"Se HelioVeer ti è utile, puoi sostenere il progetto con una donazione."</string>
+    <string name="donate_paypal">"Dona con PayPal"</string>
 </resources>

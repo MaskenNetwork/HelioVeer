@@ -22,7 +22,7 @@ Il tema delle mappe, al ritmo del sole. HelioVeer è un'app Android nativa che r
 
 ## Come si usa
 
-1. Installa l'[APK della versione 0.4.2](https://github.com/MaskenNetwork/HelioVeer/releases/download/v0.4.2/HelioVeer-0.4.2.apk).
+1. Installa l'[APK della versione 0.4.3](https://github.com/MaskenNetwork/HelioVeer/releases/download/v0.4.3/HelioVeer-0.4.3.apk).
 2. Scegli una città o usa la posizione del telefono.
 3. Regola i cursori per alba e tramonto e premi **Salva**.
 4. Dal menu completa la configurazione: servizio di accessibilità e orari precisi. La posizione in background è facoltativa e serve per aggiornare gli orari durante i viaggi.
@@ -38,7 +38,7 @@ Scarica l'APK dalla sezione **Assets** di [Releases](https://github.com/MaskenNe
 
 Da Android 13 può essere necessario aprire **Informazioni app → menu → Consenti impostazioni con limitazioni** per abilitare il servizio di accessibilità. Leggi la [spiegazione di Android](https://support.google.com/android/answer/12623953?hl=it) e procedi soltanto se ritieni affidabile l'app.
 
-Il pacchetto è `it.helioveer.app`, con nome visibile HelioVeer. Gli aggiornamenti ufficiali con lo stesso certificato di firma conservano impostazioni e permessi. Le build di sviluppo locali hanno una firma differente.
+Il pacchetto è `it.helioveer.app`, con nome visibile HelioVeer. L’aggiornamento dalla versione ufficiale 0.4.2 alla 0.4.3 conserva impostazioni e permessi. Le build di sviluppo locali hanno una firma differente.
 
 ## Compilazione
 
@@ -51,7 +51,7 @@ python scripts/check.py
 python scripts/build.py --debug
 ```
 
-L'APK di sviluppo si trova in `app/build/HelioVeer-0.4.2-debug.apk`. Non servono Gradle, Kotlin, framework web o pacchetti Python esterni. Per una release firmata con una propria chiave, consulta le [istruzioni complete](../README.md#4-build-a-signed-release).
+L'APK di sviluppo si trova in `app/build/HelioVeer-0.4.3-debug.apk`. Non servono Gradle, Kotlin, framework web o pacchetti Python esterni. Per una release firmata con una propria chiave, consulta le [istruzioni complete](../README.md#4-build-a-signed-release).
 
 ## Crediti
 

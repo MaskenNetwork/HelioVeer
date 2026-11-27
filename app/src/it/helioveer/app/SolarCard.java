@@ -95,5 +95,6 @@ final class SolarCard extends LinearLayout {
         scene.preview(offset,solar!=null);
     }
     int sceneHeight(){return scene.getLayoutParams().height;}
+    int measuredSceneHeight(){return scene.getMeasuredHeight();}
     void sceneHeight(int height){if(sceneHeight()!=height){LayoutParams lp=(LayoutParams)scene.getLayoutParams();lp.height=height;scene.setLayoutParams(lp);}}
 }

@@ -74,11 +74,24 @@ final class SettingsPanel {
         u.button(body,a.getString(R.string.review_setup),false,v->a.startSetup());
     }
     private void about(LinearLayout body){
-        LinearLayout card=u.card(body);ImageView logo=new ImageView(a);logo.setImageResource(R.drawable.ic_helioveer);logo.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);LinearLayout.LayoutParams logoSize=new LinearLayout.LayoutParams(u.dp(64),u.dp(64));logoSize.bottomMargin=u.dp(16);card.addView(logo,logoSize);u.title(card,"HelioVeer",23);u.add(card,a.getString(R.string.tagline),16,u.ink);u.space(card,8);
-        u.add(card,a.getString(R.string.about_description),14,u.muted);u.space(card,12);u.add(card,a.getString(R.string.version),12,u.muted);
+        LinearLayout card=u.card(body),heading=u.row(),brand=u.column();card.addView(heading,new LinearLayout.LayoutParams(-1,-2));
+        heading.addView(brand,new LinearLayout.LayoutParams(0,-2,1));u.title(brand,"HelioVeer",23);u.add(brand,a.getString(R.string.tagline),16,u.ink);
+        ImageView logo=new ImageView(a);logo.setImageResource(R.drawable.ic_helioveer);logo.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        LinearLayout.LayoutParams logoSize=new LinearLayout.LayoutParams(u.dp(64),u.dp(64));logoSize.setMarginStart(u.dp(12));heading.addView(logo,logoSize);u.space(card,8);
+        u.add(card,a.getString(R.string.about_description),14,u.muted);u.space(card,12);u.add(card,versionLabel(),12,u.muted);
+        u.button(card,a.getString(R.string.github_repository)+" ↗",false,v->a.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://github.com/MaskenNetwork/HelioVeer"))));
         LinearLayout data=u.card(body);u.title(data,a.getString(R.string.geographic_data),17);u.add(data,a.getString(R.string.data_sources),13,u.muted);
         u.button(data,"Open-Meteo ↗",false,v->a.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://open-meteo.com/en/docs/geocoding-api"))));
         u.button(data,a.getString(R.string.geonames_license)+" ↗",false,v->a.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://www.geonames.org/"))));
+        LinearLayout donation=u.card(body);u.title(donation,a.getString(R.string.donation),17);u.add(donation,a.getString(R.string.donation_help),14,u.muted);
+        Button paypal=u.button(donation,a.getString(R.string.donate_paypal)+" ↗",false,v->a.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://paypal.me/maskennetwork"))));
+        paypal.setBackground(u.surface(0xff0070ba,14,false));paypal.setTextColor(0xffffffff);
+    }
+    private String versionLabel(){
+        String version="—";
+        try{version=a.getPackageManager().getPackageInfo(a.getPackageName(),0).versionName;}
+        catch(android.content.pm.PackageManager.NameNotFoundException ignored){}
+        return a.getString(R.string.version,version);
     }
     void update(){
         if(accessibilityState!=null){

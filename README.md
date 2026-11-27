@@ -36,11 +36,11 @@ Use the phone only while parked. HelioVeer does not unlock the phone or turn on 
 * Android Auto must be connected for theme changes. The current automation recognizes Android Auto setting labels in **English and Italian**; changing the HelioVeer language does not change your phone's language.
 * This is an early release. Android Auto settings can differ between versions and manufacturers. Confirm the behavior with your phone and car while parked.
 
-Download [HelioVeer 0.4.2 APK](https://github.com/MaskenNetwork/HelioVeer/releases/download/v0.4.2/HelioVeer-0.4.2.apk), open it on the phone, and allow installation from that browser or file manager when Android asks. The APK is also listed under **Assets** on the release page, alongside `SHA256SUMS`.
+Download [HelioVeer 0.4.3 APK](https://github.com/MaskenNetwork/HelioVeer/releases/download/v0.4.3/HelioVeer-0.4.3.apk), open it on the phone, and allow installation from that browser or file manager when Android asks. The APK is also listed under **Assets** on the release page, alongside `SHA256SUMS`.
 
 On Android 13 or later, a manually installed app may need **App info → menu → Allow restricted settings** before you can enable its accessibility service. Review [Android's explanation of restricted settings](https://support.google.com/android/answer/12623953?hl=en), then enable the service only if you trust the app.
 
-The application package is `it.helioveer.app`, with the visible name HelioVeer. Official updates signed with the same certificate preserve settings and permissions. Locally built debug APKs use a different signing certificate from the official release.
+The application package is `it.helioveer.app`, with the visible name HelioVeer. Updating an official 0.4.2 installation to 0.4.3 preserves settings and permissions. Locally built debug APKs use a different signing certificate from the official release.
 
 ### Build from Source
 
@@ -65,7 +65,7 @@ cd HelioVeer
 python scripts/check.py
 ```
 
-This runs 1,057 JVM checks for automation, solar scheduling, scene geometry, adaptive sizing, appearance, event timing, navigation, language handling and offline names, plus 14 SQLite search checks, and validates the 199 English/Italian string resources.
+This runs 1,057 JVM checks for automation, solar scheduling, scene geometry, adaptive sizing, appearance, event timing, navigation, language handling and offline names, plus 14 SQLite search checks, and validates the 203 English/Italian string resources.
 
 #### 3. Build a Development APK
 
@@ -73,7 +73,7 @@ This runs 1,057 JVM checks for automation, solar scheduling, scene geometry, ada
 python scripts/build.py --debug
 ```
 
-The APK is written to `app/build/HelioVeer-0.4.2-debug.apk`. A development signing key is created locally in the ignored build directory. You can pass `--jdk`, `--sdk`, `--android-jar` or `--build-tools` to use explicit tool locations.
+The APK is written to `app/build/HelioVeer-0.4.3-debug.apk`. A development signing key is created locally in the ignored build directory. You can pass `--jdk`, `--sdk`, `--android-jar` or `--build-tools` to use explicit tool locations.
 
 #### 4. Build a Signed Release
 
