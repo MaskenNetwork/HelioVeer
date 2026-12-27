@@ -22,7 +22,7 @@ Il tema delle mappe, al ritmo del sole. HelioVeer è un'app Android nativa che r
 
 ## Come si usa
 
-1. Installa l'APK dell'[ultima release](https://github.com/MaskenNetwork/HelioVeer/releases/latest).
+1. Installa l'APK dell'[ultima release](https://github.com/MaskenNetwork/HelioVeer/releases/latest). Se Android mostra un blocco, leggi [Blocco di installazione da Play Protect](#blocco-di-installazione-da-play-protect).
 2. Scegli una città o usa la posizione del telefono.
 3. Regola i cursori per alba e tramonto e premi **Salva**.
 4. Dal menu completa la configurazione: servizio di accessibilità e orari precisi. La posizione in background è facoltativa e serve per aggiornare gli orari durante i viaggi.
@@ -39,6 +39,19 @@ Scarica l'APK dalla sezione **Assets** di [Releases](https://github.com/MaskenNe
 Da Android 13 può essere necessario aprire **Informazioni app → menu → Consenti impostazioni con limitazioni** per abilitare il servizio di accessibilità. Leggi la [spiegazione di Android](https://support.google.com/android/answer/12623953?hl=it) e procedi soltanto se ritieni affidabile l'app.
 
 Il pacchetto è `it.helioveer.app`, con nome visibile HelioVeer. La 0.4.4 introduce una nuova chiave di firma. Se hai la 0.4.3 o una versione precedente, annota le impostazioni, disinstalla la vecchia app e installa il nuovo APK. Gli aggiornamenti dalla 0.4.4 in poi conservano le impostazioni.
+
+### Blocco di installazione da Play Protect
+
+Su alcuni dispositivi, Google Play Protect può mostrare **App bloccata per proteggere il tuo dispositivo** (**App blocked to protect your device**) e segnalare l'accesso a dati sensibili quando apri l'APK. HelioVeer usa il servizio di accessibilità di Android per cambiare il tema delle mappe in Android Auto. Questo servizio può far scattare il blocco per gli APK scaricati dal web. [Spiegazione dell'avviso di Google](https://developers.google.com/android/play-protect/warning-dev-guidance?hl=it#app-blocked-to-protect-your-device)
+
+Se compare questo avviso specifico e scegli di continuare, per installare HelioVeer potrebbe essere necessario disattivare temporaneamente la scansione di Play Protect. L'interruttore agisce sulla scansione di tutte le app del dispositivo.
+
+1. Scarica l'APK dalla [release ufficiale di HelioVeer](https://github.com/MaskenNetwork/HelioVeer/releases/latest) e confronta il suo SHA-256 con quello nel file `SHA256SUMS` della stessa release.
+2. Sul telefono, apri **Google Play Store → icona del profilo → Play Protect → Impostazioni**. Disattiva **Analizza le app con Play Protect** e conferma se richiesto.
+3. Apri l'APK verificato di HelioVeer e installalo.
+4. Torna nello stesso menu e riattiva subito **Analizza le app con Play Protect**, anche se l'installazione non riesce.
+
+Google consiglia di tenere attivo Play Protect. Se Play Protect identifica il file come dannoso, annulla l'installazione. [Guida di Google alle impostazioni di Play Protect](https://support.google.com/googleplay/answer/2812853?hl=it)
 
 ## Compilazione
 
