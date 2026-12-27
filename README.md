@@ -77,6 +77,10 @@ The APK is written to `app/build/HelioVeer-0.4.3-debug.apk`. A development signi
 
 #### 4. Build a Signed Release
 
+Maintainers can run **Actions → Prepare Android release → Run workflow** on `main` after updating the manifest version and changelog. GitHub Actions uses the private signing credentials in the `android-release` environment, runs the checks and creates a GitHub release draft with the signed APK and checksum. Review the draft before publishing. The verification-only option tests signing without creating a draft.
+
+For a local build, configure the signing credentials below.
+
 Set `HELIOVEER_KEYSTORE`, `HELIOVEER_KEY_ALIAS` and `HELIOVEER_STORE_PASSWORD` in your local environment, then run:
 
 ```bash
@@ -84,6 +88,14 @@ python scripts/build.py --release
 ```
 
 If the key password differs from the store password, also set `HELIOVEER_KEY_PASSWORD`. The script disables debugging, verifies the APK signature and writes a checksum file. Release signing keys and passwords are never included in this repository. Building your own signed release requires your own key; it cannot update an official installation signed with the maintainer's key.
+
+For an update to an existing release, use its original keystore and increase `versionName` and `versionCode` in `app/AndroidManifest.xml`. Pass the last distributed APK as a reference:
+
+```bash
+python scripts/build.py --release --update-from /path/to/previous-release.apk
+```
+
+The build checks that the application ID and signing certificate match the previous APK and that `versionCode` increased. The verified APK and its checksum are written under `app/build/`. Users can open the new APK on their phone and choose **Update** to keep their existing HelioVeer settings.
 
 ## Credits
 

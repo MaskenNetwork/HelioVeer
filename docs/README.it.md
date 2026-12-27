@@ -53,6 +53,25 @@ python scripts/build.py --debug
 
 L'APK di sviluppo si trova in `app/build/HelioVeer-0.4.3-debug.apk`. Non servono Gradle, Kotlin, framework web o pacchetti Python esterni. Per una release firmata con una propria chiave, consulta le [istruzioni complete](../README.md#4-build-a-signed-release).
 
+### Preparare un aggiornamento
+
+Aggiorna `versionName` e incrementa `versionCode` in `app/AndroidManifest.xml`, poi aggiungi le note della versione in `CHANGELOG.md`. Quando le modifiche approvate sono su `main`, avvia **Actions → Prepare Android release → Run workflow**. GitHub esegue i test, firma l'APK con i segreti dell'ambiente `android-release` e prepara una bozza con l'APK e il checksum. Dopo aver verificato la bozza, pubblicala per rendere l'APK scaricabile dalla pagina **Releases**. La modalità di sola verifica controlla la firma senza creare una bozza.
+
+La prima release dopo la 0.4.3 usa una nuova chiave di firma e richiede una reinstallazione. Le release successive usano la stessa chiave e si installano come aggiornamenti.
+
+#### Compilazione locale
+
+Usa il keystore originale della release precedente. Imposta `HELIOVEER_KEYSTORE` con il percorso del file, `HELIOVEER_KEY_ALIAS` con il nome della chiave e `HELIOVEER_STORE_PASSWORD` con la password del keystore. Se la chiave ha una password diversa, imposta anche `HELIOVEER_KEY_PASSWORD`. Conserva il keystore e le password fuori dal repository.
+
+Aggiorna `versionName` e incrementa `versionCode` in `app/AndroidManifest.xml`. Usa come riferimento l'ultimo APK distribuito e genera il nuovo aggiornamento:
+
+```bash
+python3 scripts/check.py
+python3 scripts/build.py --release --update-from /percorso/del/vecchio.apk
+```
+
+Lo script confronta il nome del pacchetto, il certificato e il codice di versione. Il nuovo APK e il suo checksum vengono salvati in `app/build/` dopo i controlli. Chi ha già HelioVeer può aprire il nuovo APK e scegliere **Aggiorna**, conservando le impostazioni.
+
 ## Crediti
 
 * [Open-Meteo Geocoding](https://open-meteo.com/en/docs/geocoding-api): ricerca città online, con dati GeoNames. Si applicano le [condizioni del servizio](https://open-meteo.com/en/terms), indipendentemente dalla licenza del codice.
