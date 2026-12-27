@@ -36,11 +36,11 @@ Use the phone only while parked. HelioVeer does not unlock the phone or turn on 
 * Android Auto must be connected for theme changes. The current automation recognizes Android Auto setting labels in **English and Italian**; changing the HelioVeer language does not change your phone's language.
 * This is an early release. Android Auto settings can differ between versions and manufacturers. Confirm the behavior with your phone and car while parked.
 
-Download [HelioVeer 0.4.3 APK](https://github.com/MaskenNetwork/HelioVeer/releases/download/v0.4.3/HelioVeer-0.4.3.apk), open it on the phone, and allow installation from that browser or file manager when Android asks. The APK is also listed under **Assets** on the release page, alongside `SHA256SUMS`.
+Download the APK under **Assets** on the [latest release page](https://github.com/MaskenNetwork/HelioVeer/releases/latest), open it on the phone, and allow installation from that browser or file manager when Android asks. The `SHA256SUMS` file is available alongside the APK.
 
 On Android 13 or later, a manually installed app may need **App info → menu → Allow restricted settings** before you can enable its accessibility service. Review [Android's explanation of restricted settings](https://support.google.com/android/answer/12623953?hl=en), then enable the service only if you trust the app.
 
-The application package is `it.helioveer.app`, with the visible name HelioVeer. Updating an official 0.4.2 installation to 0.4.3 preserves settings and permissions. Locally built debug APKs use a different signing certificate from the official release.
+The application package is `it.helioveer.app`, with the visible name HelioVeer. Version 0.4.4 introduces a new signing key. If you have 0.4.3 or earlier, note your settings, uninstall the old app and install the new APK. Updates from 0.4.4 onward use the same signing key and keep your settings.
 
 ### Build from Source
 
@@ -73,7 +73,7 @@ This runs 1,057 JVM checks for automation, solar scheduling, scene geometry, ada
 python scripts/build.py --debug
 ```
 
-The APK is written to `app/build/HelioVeer-0.4.3-debug.apk`. A development signing key is created locally in the ignored build directory. You can pass `--jdk`, `--sdk`, `--android-jar` or `--build-tools` to use explicit tool locations.
+The APK is written to `app/build/HelioVeer-<version>-debug.apk`. A development signing key is created locally in the ignored build directory. You can pass `--jdk`, `--sdk`, `--android-jar` or `--build-tools` to use explicit tool locations.
 
 #### 4. Build a Signed Release
 

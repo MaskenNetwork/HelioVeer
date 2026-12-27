@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.4
+
+* HelioVeer listens for the documented Android Auto connection broadcast and checks the Maps theme when the phone connects, even when the HelioVeer screen is closed.
+* HelioVeer ascolta il segnale di connessione di Android Auto e verifica il tema delle mappe al collegamento, anche quando la schermata di HelioVeer è chiusa.
+
 ## 0.4.3
 
 Home redesign and navigation fixes. Updates from 0.4.2 preserve settings and permissions; the package and release signing identity are unchanged.

@@ -9,7 +9,7 @@ import android.view.accessibility.AccessibilityEvent;
 import java.time.ZoneId;
 
 final class Coordinator {
-    static final String CONNECTION_ACTION="androidx.car.app.connection.CAR_CONNECTION_UPDATED";
+    static final String CONNECTION_ACTION="androidx.car.app.connection.action.CAR_CONNECTION_UPDATED";
     private static Coordinator instance;
     static Coordinator get(Context c) { if(instance==null)instance=new Coordinator(c.getApplicationContext());return instance; }
     final Context context; final Store store; final AutomationState state;

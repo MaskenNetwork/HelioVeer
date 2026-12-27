@@ -22,7 +22,7 @@ Il tema delle mappe, al ritmo del sole. HelioVeer è un'app Android nativa che r
 
 ## Come si usa
 
-1. Installa l'[APK della versione 0.4.3](https://github.com/MaskenNetwork/HelioVeer/releases/download/v0.4.3/HelioVeer-0.4.3.apk).
+1. Installa l'APK dell'[ultima release](https://github.com/MaskenNetwork/HelioVeer/releases/latest).
 2. Scegli una città o usa la posizione del telefono.
 3. Regola i cursori per alba e tramonto e premi **Salva**.
 4. Dal menu completa la configurazione: servizio di accessibilità e orari precisi. La posizione in background è facoltativa e serve per aggiornare gli orari durante i viaggi.
@@ -38,7 +38,7 @@ Scarica l'APK dalla sezione **Assets** di [Releases](https://github.com/MaskenNe
 
 Da Android 13 può essere necessario aprire **Informazioni app → menu → Consenti impostazioni con limitazioni** per abilitare il servizio di accessibilità. Leggi la [spiegazione di Android](https://support.google.com/android/answer/12623953?hl=it) e procedi soltanto se ritieni affidabile l'app.
 
-Il pacchetto è `it.helioveer.app`, con nome visibile HelioVeer. L’aggiornamento dalla versione ufficiale 0.4.2 alla 0.4.3 conserva impostazioni e permessi. Le build di sviluppo locali hanno una firma differente.
+Il pacchetto è `it.helioveer.app`, con nome visibile HelioVeer. La 0.4.4 introduce una nuova chiave di firma. Se hai la 0.4.3 o una versione precedente, annota le impostazioni, disinstalla la vecchia app e installa il nuovo APK. Gli aggiornamenti dalla 0.4.4 in poi conservano le impostazioni.
 
 ## Compilazione
 
@@ -51,13 +51,11 @@ python scripts/check.py
 python scripts/build.py --debug
 ```
 
-L'APK di sviluppo si trova in `app/build/HelioVeer-0.4.3-debug.apk`. Non servono Gradle, Kotlin, framework web o pacchetti Python esterni. Per una release firmata con una propria chiave, consulta le [istruzioni complete](../README.md#4-build-a-signed-release).
+L'APK di sviluppo si trova in `app/build/HelioVeer-<versione>-debug.apk`. Non servono Gradle, Kotlin, framework web o pacchetti Python esterni. Per una release firmata con una propria chiave, consulta le [istruzioni complete](../README.md#4-build-a-signed-release).
 
 ### Preparare un aggiornamento
 
 Aggiorna `versionName` e incrementa `versionCode` in `app/AndroidManifest.xml`, poi aggiungi le note della versione in `CHANGELOG.md`. Quando le modifiche approvate sono su `main`, avvia **Actions → Prepare Android release → Run workflow**. GitHub esegue i test, firma l'APK con i segreti dell'ambiente `android-release` e prepara una bozza con l'APK e il checksum. Dopo aver verificato la bozza, pubblicala per rendere l'APK scaricabile dalla pagina **Releases**. La modalità di sola verifica controlla la firma senza creare una bozza.
-
-La prima release dopo la 0.4.3 usa una nuova chiave di firma e richiede una reinstallazione. Le release successive usano la stessa chiave e si installano come aggiornamenti.
 
 #### Compilazione locale
 
